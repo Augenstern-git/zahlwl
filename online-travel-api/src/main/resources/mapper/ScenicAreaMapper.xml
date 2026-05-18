@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.kmbeast.mapper.ScenicAreaMapper">
+
+    <insert id="save">
+        INSERT INTO scenic_areas (name, location, description, open_time, contact_phone, category_id, type, cover)
+        VALUES (#{name}, #{location}, #{description}, #{openTime}, #{contactPhone}, #{categoryId}, #{type}, #{cover})
+    </insert>
+
+    <update id="update">
+        UPDATE scenic_areas
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="location != null and location != ''">
+                location = #{location},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="openTime != null and openTime != ''">
+                open_time = #{openTime},
+            </if>
+            <if test="contactPhone != null and contactPhone != ''">
+                contact_phone = #{contactPhone},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="type != null and type != ''">
+                type = #{type},
+            </if>
+            <if test="cover != null and cover != ''">
+                cover = #{cover},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE scenic_areas
+        SET info_status = #{infoStatus}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="batchDelete" parameterType="list">
+        DELETE FROM scenic_areas WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="query" resultMap="BaseResultMap">
+        SELECT sa.*, 
+               AVG(sr.score) AS rating_score
+        FROM scenic_areas sa
+        LEFT JOIN scenic_rating sr ON sr.scenic_id = sa.id
+        <where>
+            <if test="id != null">
+                AND sa.id = #{id}
+            </if>
+            <if test="ids != null and ids.size() > 0">
+                AND sa.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="name != null and name != ''">
+                AND sa.name LIKE concat('%',#{name},'%')
+            </if>
+            <if test="categoryId != null">
+                AND sa.category_id = #{categoryId}
+            </if>
+            <if test="type != null and type != ''">
+                AND sa.type = #{type}
+            </if>
+            <if test="infoStatus != null">
+                AND sa.info_status = #{infoStatus}
+            </if>
+        </where>
+        GROUP BY sa.id
+        ORDER BY sa.id DESC
+        <if test="current != null and size != null">
+            LIMIT #{current},#{size}
+        </if>
+    </select>
+
+    <select id="queryCount" resultType="integer">
+        SELECT COUNT(*)
+        FROM scenic_areas sa
+        <where>
+            <if test="id != null">
+                AND sa.id = #{id}
+            </if>
+            <if test="ids != null and ids.size() > 0">
+                AND sa.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="name != null and name != ''">
+                AND sa.name LIKE concat('%',#{name},'%')
+            </if>
+            <if test="categoryId != null">
+                AND sa.category_id = #{categoryId}
+            </if>
+            <if test="type != null and type != ''">
+                AND sa.type = #{type}
+            </if>
+            <if test="infoStatus != null">
+                AND sa.info_status = #{infoStatus}
+            </if>
+        </where>
+    </select>
+
+    <select id="countByCategoryId" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM scenic_areas WHERE category_id = #{categoryId}
+    </select>
+    
+    <select id="countPicsByScenicAreaId" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM scenic_area_pics WHERE scenic_area_id = #{scenicAreaId}
+    </select>
+    
+    <select id="countPricesByScenicAreaId" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM ticket_prices WHERE scenic_area_id = #{scenicAreaId}
+    </select>
+    
+    <select id="checkRelatedData" resultType="java.lang.Integer">
+        SELECT DISTINCT sa.id 
+        FROM scenic_areas sa
+        LEFT JOIN scenic_area_pics sap ON sa.id = sap.scenic_area_id
+        LEFT JOIN ticket_prices tp ON sa.id = tp.scenic_area_id
+        WHERE sa.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND (sap.id IS NOT NULL OR tp.id IS NOT NULL)
+    </select>
+
+    <resultMap id="BaseResultMap" type="cn.kmbeast.pojo.entity.ScenicArea">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="location" property="location"/>
+        <result column="description" property="description"/>
+        <result column="open_time" property="openTime"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="type" property="type"/>
+        <result column="cover" property="cover"/>
+        <result column="info_status" property="infoStatus"/>
+        <result column="rating_score" property="ratingScore"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+</mapper> 

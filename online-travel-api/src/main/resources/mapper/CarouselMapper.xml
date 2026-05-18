@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.kmbeast.mapper.CarouselMapper">
+
+    <insert id="save">
+        INSERT INTO carousel (image_url, status)
+        VALUES (#{imageUrl}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE carousel
+        <set>
+            <if test="imageUrl != null and imageUrl != ''">
+                image_url = #{imageUrl},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="batchDelete" parameterType="list">
+        DELETE FROM carousel WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="query" resultMap="BaseResultMap">
+        SELECT c.*
+        FROM carousel c
+        <where>
+            <if test="id != null">
+                AND c.id = #{id}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        ORDER BY c.id DESC
+        <if test="current != null and size != null">
+            LIMIT #{current},#{size}
+        </if>
+    </select>
+
+    <select id="queryCount" resultType="integer">
+        SELECT COUNT(*)
+        FROM carousel c
+        <where>
+            <if test="id != null">
+                AND c.id = #{id}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+    </select>
+    
+    <select id="queryFrontList" resultMap="BaseResultMap">
+        SELECT c.*
+        FROM carousel c
+        WHERE c.status = 1
+        ORDER BY c.id DESC
+    </select>
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.kmbeast.pojo.entity.Carousel">
+        <id column="id" property="id"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+</mapper> 

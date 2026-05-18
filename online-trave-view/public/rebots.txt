@@ -1,0 +1,51 @@
+# robots.txt for www.zahl.com.cn（芷岸花澜文旅系统）
+# 最后更新时间：2025-08-14
+# 允许主流搜索引擎全量访问，仅限制/admin目录
+
+# 允许百度所有爬虫（主爬虫、图片/视频等细分爬虫）完全访问
+User-agent: Baiduspider
+Allow: /
+User-agent: Baiduspider-image
+Allow: /
+User-agent: Baiduspider-video
+Allow: /
+User-agent: Baiduspider-news
+Allow: /
+
+# 允许微软Bing爬虫完全访问
+User-agent: Bingbot
+Allow: /
+User-agent: Bingbot-Image
+Allow: /
+User-agent: Bingbot-Video
+Allow: /
+
+# 允许搜狗爬虫完全访问
+User-agent: Sogou Spider
+Allow: /
+User-agent: Sogou Image Spider
+Allow: /
+User-agent: Sogou Video Spider
+Allow: /
+
+# 允许谷歌爬虫完全访问
+User-agent: Googlebot
+Allow: /
+User-agent: Googlebot-Image
+Allow: /
+User-agent: Googlebot-Video
+Allow: /
+
+# 其他未明确指定的爬虫：仅禁止访问/admin目录，允许其他所有路径
+User-agent: *
+Disallow: /admin/
+Allow: /
+
+# 爬取延迟设置（单位：秒，减轻服务器负载）
+Crawl-delay: 10
+
+# 网站地图地址（对应之前生成的sitemap.xml）
+Sitemap: http://www.zahl.com.cn/sitemap.xml
+
+# 声明网站主域名
+Host: http://www.zahl.com.cn

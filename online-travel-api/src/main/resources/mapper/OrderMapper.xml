@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.kmbeast.mapper.OrderMapper">
+
+    <resultMap id="BaseResultMap" type="cn.kmbeast.pojo.entity.Order">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="scenic_area_id" property="scenicAreaId"/>
+        <result column="scenic_name" property="scenicName"/>
+        <result column="ticket_price_id" property="ticketPriceId"/>
+        <result column="ticket_type" property="ticketType"/>
+        <result column="ticket_count" property="ticketCount"/>
+        <result column="amount" property="amount"/>
+        <result column="payment_time" property="paymentTime"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="alipay_trade_no" property="alipayTradeNo"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_no, user_id, scenic_area_id, scenic_name, ticket_price_id, ticket_type, 
+        ticket_count, amount, payment_time, payment_status, alipay_trade_no, created_at, updated_at
+    </sql>
+
+    <insert id="insert" parameterType="cn.kmbeast.pojo.entity.Order" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `order` (
+            order_no, user_id, scenic_area_id, scenic_name, ticket_price_id, ticket_type, 
+            ticket_count, amount, payment_status, created_at, updated_at
+        ) VALUES (
+            #{orderNo}, #{userId}, #{scenicAreaId}, #{scenicName}, #{ticketPriceId}, #{ticketType}, 
+            #{ticketCount}, #{amount}, #{paymentStatus}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="cn.kmbeast.pojo.entity.Order">
+        UPDATE `order`
+        <set>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="scenicAreaId != null">scenic_area_id = #{scenicAreaId},</if>
+            <if test="scenicName != null">scenic_name = #{scenicName},</if>
+            <if test="ticketPriceId != null">ticket_price_id = #{ticketPriceId},</if>
+            <if test="ticketType != null">ticket_type = #{ticketType},</if>
+            <if test="ticketCount != null">ticket_count = #{ticketCount},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="paymentTime != null">payment_time = #{paymentTime},</if>
+            <if test="paymentStatus != null">payment_status = #{paymentStatus},</if>
+            <if test="alipayTradeNo != null">alipay_trade_no = #{alipayTradeNo},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByOrderNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectByCondition" parameterType="cn.kmbeast.pojo.dto.query.OrderQueryDto" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `order`
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="scenicAreaId != null">
+                AND scenic_area_id = #{scenicAreaId}
+            </if>
+            <if test="scenicName != null and scenicName != ''">
+                AND scenic_name LIKE CONCAT('%', #{scenicName}, '%')
+            </if>
+            <if test="paymentStatus != null">
+                AND payment_status = #{paymentStatus}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        <if test="current != null and size != null">
+            LIMIT #{current}, #{size}
+        </if>
+    </select>
+    
+    <select id="queryCount" parameterType="cn.kmbeast.pojo.dto.query.OrderQueryDto" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM `order`
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="scenicAreaId != null">
+                AND scenic_area_id = #{scenicAreaId}
+            </if>
+            <if test="scenicName != null and scenicName != ''">
+                AND scenic_name LIKE CONCAT('%', #{scenicName}, '%')
+            </if>
+            <if test="paymentStatus != null">
+                AND payment_status = #{paymentStatus}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <delete id="batchDelete">
+        DELETE FROM `order`
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <select id="countByDate" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM `order`
+        WHERE DATE_FORMAT(created_at, '%m-%d') = #{dateStr}
+    </select>
+</mapper> 

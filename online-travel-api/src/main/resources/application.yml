@@ -1,0 +1,94 @@
+# 服务配置
+server:
+  port: 8081
+  servlet:
+    context-path: /api/online-travel-sys/v1.0
+# API地址前缀，用于接口拦截放行
+my-server:
+  api-context-path: /api/online-travel-sys/v1.0
+#文件上传限制配置
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+      enabled: true
+  # 静态资源访问配置
+  mvc:
+    static-path-pattern: /static/**
+  web:
+    resources:
+      static-locations: classpath:/static/,file:${file.upload.path}
+  # 配置Redis连接
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 10000
+  # 配置邮箱服务
+  mail:
+    host: smtp.163.com
+    username: 18474520281@163.com
+    password: GRm7K3ar8pccSxyp
+    port: 465
+    protocol: smtps
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: true
+  profiles:
+    active: dev
+# 让 Mybatis 在 Mapper目录下找到 XML 映射文件
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+
+# 加密配置
+crypto:
+  aes-key: ${CRYPTO_AES_KEY:online-travel-system-secret-key-2024}  # 从环境变量获取密钥，如果未设置则使用默认值
+
+# 文件上传配置
+file:
+  upload:
+    path: ${FILE_UPLOAD_PATH:uploads/}  # 从环境变量获取上传路径，如果未设置则使用默认值
+    allowed-image-types: image/jpeg,image/png,image/gif,image/webp
+    allowed-video-types: video/mp4,video/avi,video/quicktime,video/x-msvideo
+    max-image-size: 10MB
+    max-video-size: 100MB
+
+# 阿里云通义千问大模型配置
+aliyun:
+  qianwen:
+    api-key: ${ALIYUN_QIANWEN_API_KEY:sk-99f134bc7b774ec0a29962844f48b431} # API密钥
+    model-id: qwen-plus
+    max-tokens: 2048
+    temperature: 0.7
+    repetition-penalty: 1.0
+
+# 支付宝支付配置：支付账号：invkup7259@sandbox.com
+alipay:
+  # 应用ID
+  app-id: 9021000131683145
+  # 应用私钥
+  app-private-key: MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQCqhAmHlmgnxRMyvXnp5+r/dD5fZEhDDAJuo5txXdFe+x3BzjxDG/sEnFvzOInZqty6x0zpn4HXYPOJG537uQH88a2lyG/rd2XBkzSbZbbN5+YGJYQJ0CE5Tm7IJJAcoGHD3uxliayA2zJg3avAia3Ju5aEHo6aU+ZZq9WDrNh/2OneeomjDs/gSNuguH8oTO1AlK8WXEY8YvXhv8XiGOUl2xiyJ6wOkEHfss0oqlQK5iRd6lyJAJKBg1RmtQw4tuH/si5xfpJPhlfld0O7y/765C49jqiW6Bk4xWGZbe0YP0T+pb3S5V1AXwEi/+u1K5sh7oW7cHAfJzqdErIYN3udAgMBAAECggEBAJR1yWZHyf92UrTGy7KfvbcUmomrYk8d0bBKujgGGxi7QrlOuqEjZ3YoPNaSz1K4tN3aUFjIC+BeBSvG49IazmRQd4Pz853roqjbZd42vOahlWCcoU157LNcWo/fZanG6dgD64asS4kVT9OOrM9CEBGoRfBaOoabrd89APVYNFd6LkDEgaFh9cLJDmWgnUGyj3QPfBnK/DtNGBXJtAjruNk7bcJqNffAy2zzd6rjQ6l3INQqSusfOngdQNiJV2r6Xmwau1/Hx2zo8oyWK4ezWauhSBDkDZkik2uc5M836UAqR6k82T+U5WyFPHDCPBWy6wJecvAjmRYQb1cvG7P+moECgYEA/CVmORz74GjIfAss5VPYWp3e0PxNXcCptHLYkDPmwT/NpF3gDvvYzEDTatmQn/bxGiCudriswnP3ce4Q+lmiCwe65qOnv0lZzWo7GtyiL89vWD63WM9Dy9iRkI28CcWhiy1E7M6YaqDTLD6i5LteRjaBACT89ADwJDHVStiS0QkCgYEArR870ihFnmtSSF4vr7azoUSNaqGgZ8g4upwZ5iZdDyYVLPxKYCM27wkZnbe7Aj9fwTO5/ZX+QcMJKVmaN7fX6B0psXV+pCDJSK80FVsjs5LGvjB2Fj1UvrsiLHrrzDU4/uBXx0nCj7v6jeN9bxlR3CMbl6XRySKIicuruPX7fvUCgYEA62UC5OjxIJTSLjPEqye2gQqHXLVeiNr309Wv5hf+IoWtNvjI11Q5Fp6igUsx4JUKi2jdV0qbRkI7TSqCwSXyyLdjvjQkw8j3xHSbTz2RUG8otMqAIrIEygaaBsi7NqhBYwxVH3rUAh+4ZcLoEf/2SDhUAE2HtUg26KN5S5GapvkCgYAueeYbY0hdYT5zwyVWLNxIfRjh+YYQloX0QxgI21+8Q2MH8qsc6BdFUNIZr0t7LPxN588UrwHVMcDx4uYt8yL5Y2rgA0T+VvbylmaLHS6WdN76DBSHn+tyUNa5zj4jUl58vkmSbNDYuYRoNxxjiQ6a5KnxqkiJkMXLCGyPeSoNSQKBgQDrwyisl/Gzk9L46HDH/9Etzmq3gTC8bbnABpH5GkvuuzPE8hUXQoj4qm5kf7i01luSVn2UnWEQ/jaH4zaRRrGMH4PO1C5zZk8MW0DVp0Sfwebl3OJ6KETlEjN7EFd7x4XNbVeTDAvZryQmM4y/q2scJwmSBlo4YxXYb38WWHZ2kA==
+  # 支付宝公钥
+  alipay-public-key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAi5PZ+XcOXG+i63Tjm2gjGJGrlJ56lZ+DLsDmvXgX48hAPf2VT2TrI7Fr8DppZwejdUTIal6pz+VqawINZnEZvSs16xDhEmzAAXTnSnyNPgaWvE56DzX1Hrbm0WXmDL/8+Cg6VT8ToL7MKRyBhkZpcaKbXfneDCFoBDhDYYpzj7apkbWW3O6VvIdmmtuXThzDp9qjBUOBcjvH+/mRIbCz/SJDJi+uu/WZ/wew3RyAigNXRbEPFrGHCuv2tjkW6jElB0I231pQnO3CzM1vJ0trWjiBwx4Aitwc3fccL7XkLXPpq+LtQCZf17eBly9QfW+7x7Atvgf1lJJR2gQhxfL/LwIDAQAB
+  # 支付宝网关（沙箱环境）
+  gateway-url: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+  # 支付回调地址端口是8081的
+  notify-url:  http://ycc76967.natappfree.cc/api/online-travel-sys/v1.0/alipay/notify
+  # 支付成功跳转地址 服务器是80端口的
+  return-url: http://localhost:8080/user/payment/result
+  # 编码格式
+  charset: UTF-8
+  # 签名方式
+  sign-type: RSA2
+
+
+
+
+

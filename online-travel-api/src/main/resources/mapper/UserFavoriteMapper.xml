@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.kmbeast.mapper.UserFavoriteMapper">
+    
+    <!-- 添加收藏 -->
+    <insert id="save" parameterType="cn.kmbeast.pojo.entity.UserFavorite">
+        INSERT INTO user_favorite (
+            user_id, 
+            scenic_area_id, 
+            type, 
+            create_time, 
+            update_time
+        ) VALUES (
+            #{userId}, 
+            #{scenicAreaId}, 
+            #{type}, 
+            NOW(), 
+            NOW()
+        )
+    </insert>
+    
+    <!-- 取消收藏 -->
+    <delete id="delete" parameterType="java.lang.Integer">
+        DELETE FROM user_favorite WHERE id = #{id}
+    </delete>
+    
+    <!-- 取消收藏（通过用户ID和景区ID） -->
+    <delete id="deleteByUserIdAndScenicAreaId">
+        DELETE FROM user_favorite 
+        WHERE user_id = #{userId} 
+        AND scenic_area_id = #{scenicAreaId} 
+        AND type = #{type}
+    </delete>
+    
+    <!-- 查询用户收藏的景区列表 -->
+    <select id="queryByUserId" resultType="cn.kmbeast.pojo.vo.UserFavoriteVO">
+        SELECT 
+            uf.id,
+            uf.scenic_area_id AS scenicAreaId,
+            sa.name,
+            sa.cover,
+            sa.location AS address,
+            sa.type,
+            '' AS level,
+            sa.description,
+            uf.create_time AS collectTime
+        FROM 
+            user_favorite uf
+        LEFT JOIN 
+            scenic_areas sa ON uf.scenic_area_id = sa.id
+        WHERE 
+            uf.user_id = #{userId}
+        AND 
+            uf.type = 1
+        ORDER BY 
+            uf.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 查询用户收藏的景区总数 -->
+    <select id="countByUserId" resultType="java.lang.Integer">
+        SELECT 
+            COUNT(1)
+        FROM 
+            user_favorite
+        WHERE 
+            user_id = #{userId}
+        AND 
+            type = #{type}
+    </select>
+    
+    <!-- 检查用户是否已收藏景区 -->
+    <select id="checkFavorite" resultType="cn.kmbeast.pojo.entity.UserFavorite">
+        SELECT 
+            id,
+            user_id AS userId,
+            scenic_area_id AS scenicAreaId,
+            type,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM 
+            user_favorite
+        WHERE 
+            user_id = #{userId}
+        AND 
+            scenic_area_id = #{scenicAreaId}
+        AND 
+            type = #{type}
+        LIMIT 1
+    </select>
+</mapper> 

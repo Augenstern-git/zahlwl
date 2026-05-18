@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.kmbeast.mapper.ScenicAreaPicsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.kmbeast.pojo.entity.ScenicAreaPics">
+        <id column="id" property="id"/>
+        <result column="scenic_area_id" property="scenicAreaId"/>
+        <result column="pic_url" property="picUrl" typeHandler="cn.kmbeast.config.JsonTypeHandler"/>
+        <result column="description" property="description"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, scenic_area_id, pic_url, description, created_at, updated_at
+    </sql>
+
+    <insert id="save" parameterType="cn.kmbeast.pojo.entity.ScenicAreaPics">
+        INSERT INTO scenic_area_pics (
+            scenic_area_id, pic_url, description,
+            created_at, updated_at
+        ) VALUES (
+            #{scenicAreaId}, #{picUrl,typeHandler=cn.kmbeast.config.JsonTypeHandler}, #{description},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <delete id="batchDelete">
+        DELETE FROM scenic_area_pics WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="batchUpdate">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE scenic_area_pics
+            <set>
+                <if test="item.scenicAreaId != null">
+                    scenic_area_id = #{item.scenicAreaId},
+                </if>
+                <if test="item.picUrl != null">
+                    pic_url = #{item.picUrl,typeHandler=cn.kmbeast.config.JsonTypeHandler},
+                </if>
+                <if test="item.description != null">
+                    description = #{item.description},
+                </if>
+                updated_at = NOW()
+            </set>
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+    
+    <update id="update" parameterType="cn.kmbeast.pojo.entity.ScenicAreaPics">
+        UPDATE scenic_area_pics
+        <set>
+            <if test="scenicAreaId != null">
+                scenic_area_id = #{scenicAreaId},
+            </if>
+            <if test="picUrl != null">
+                pic_url = #{picUrl,typeHandler=cn.kmbeast.config.JsonTypeHandler},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="query" resultMap="BaseResultMap">
+        SELECT sp.*
+        FROM scenic_area_pics sp
+        <where>
+            <if test="scenicAreaId != null">
+                AND sp.scenic_area_id = #{scenicAreaId}
+            </if>
+        </where>
+        ORDER BY sp.created_at DESC
+        <if test="current != null and size != null">
+            LIMIT #{current}, #{size}
+        </if>
+    </select>
+
+    <select id="getByScenicAreaId" resultMap="BaseResultMap">
+        SELECT sp.*
+        FROM scenic_area_pics sp
+        WHERE sp.scenic_area_id = #{scenicAreaId}
+        ORDER BY sp.created_at DESC
+    </select>
+    
+    <select id="getOneByScenicAreaId" resultMap="BaseResultMap">
+        SELECT sp.*
+        FROM scenic_area_pics sp
+        WHERE sp.scenic_area_id = #{scenicAreaId}
+        ORDER BY sp.created_at DESC
+        LIMIT 1
+    </select>
+
+</mapper> 

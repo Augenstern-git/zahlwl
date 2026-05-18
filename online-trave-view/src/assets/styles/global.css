@@ -1,0 +1,64 @@
+/* 重置所有层级设计 */
+
+/* 基础层级设置 */
+body {
+  position: relative;
+}
+
+/* 侧边栏层级 */
+.aside-container,
+.el-aside {
+}
+
+/* 头部层级 */
+.header-container,
+.el-header {
+}
+
+/* 菜单弹出层级 */
+.el-menu--popup,
+.el-submenu__title,
+.el-dropdown-menu {
+}
+
+/* 确保弹窗和遮罩层级足够高 */
+.el-dialog__wrapper,
+.el-message-box__wrapper,
+.el-loading-mask,
+.el-notification,
+.el-message,
+.v-modal {
+}
+
+/* 弹窗内容层级 */
+.el-dialog,
+.el-message-box {
+}
+
+/* 确保表单弹出层不被遮挡 */
+.el-select-dropdown,
+.el-date-picker,
+.el-time-panel,
+.el-picker-panel,
+.el-cascader__dropdown,
+.el-color-dropdown {
+}
+
+/* 修复可能的弹窗内部表单元素层级问题 */
+.el-dialog .el-form-item,
+.el-dialog .el-input,
+.el-dialog .el-select,
+.el-dialog .el-button {
+}
+
+/* 确保弹窗可点击 */
+.el-dialog__wrapper,
+.el-message-box__wrapper {
+  overflow: auto;
+  pointer-events: auto;
+}
+
+/* 修复遮罩层可能的点击问题 */
+.v-modal {
+  pointer-events: auto;
+} 

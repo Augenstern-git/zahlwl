@@ -1,0 +1,23 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api/online-travel-sys/v1.0
+
+file:
+  upload:
+    path: /usr/local/upload
+  access:
+    url: http://120.27.134.71:8081/api/online-travel-sys/v1.0/files
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://120.27.134.71:3306/online-travel?characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: root
+    password: 290439yy
+  resources:
+    static-locations: classpath:/static/,file:${file.upload.path} 
